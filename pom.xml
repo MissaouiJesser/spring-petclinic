@@ -34,6 +34,11 @@
     <maven-checkstyle.version>3.6.0</maven-checkstyle.version>
     <nohttp-checkstyle.version>0.0.11</nohttp-checkstyle.version>
     <spring-format.version>0.0.48</spring-format.version>
+
+    <!-- SonarQube : l'URL et le token sont injectes par Jenkins (withSonarQubeEnv) -->
+    <sonar.projectKey>spring-petclinic</sonar.projectKey>
+    <sonar.projectName>spring-petclinic</sonar.projectName>
+    <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
   </properties>
 
   <dependencies>
@@ -151,22 +156,6 @@
   <build>
     <plugins>
       <plugin>
-  <groupId>org.jacoco</groupId>
-  <artifactId>jacoco-maven-plugin</artifactId>
-  <version>0.8.12</version>
-  <executions>
-    <execution>
-      <id>prepare-agent</id>
-      <goals><goal>prepare-agent</goal></goals>
-    </execution>
-    <execution>
-      <id>report</id>
-      <phase>test</phase>
-      <goals><goal>report</goal></goals>
-    </execution>
-  </executions>
-</plugin>
-      <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
         <executions>
@@ -266,12 +255,16 @@
           </execution>
         </executions>
       </plugin>
+
+      <!-- JaCoCo : un seul bloc. Le rapport XML est genere pendant la phase "test"
+           (mvn test suffit) afin que SonarQube puisse lire target/site/jacoco/jacoco.xml -->
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
         <version>${jacoco.version}</version>
         <executions>
           <execution>
+            <id>prepare-agent</id>
             <goals>
               <goal>prepare-agent</goal>
             </goals>
@@ -281,7 +274,7 @@
             <goals>
               <goal>report</goal>
             </goals>
-            <phase>prepare-package</phase>
+            <phase>test</phase>
           </execution>
         </executions>
       </plugin>
